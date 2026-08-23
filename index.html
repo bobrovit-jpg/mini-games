@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мини-игры от Игрока</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: white;
+      background: linear-gradient(135deg, #111827, #312e81, #0f766e);
+    }
+
+    header {
+      text-align: center;
+      padding: 35px 15px 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 48px);
+    }
+
+    header p {
+      color: #d1d5db;
+      font-size: 18px;
+    }
+
+    .games {
+      width: min(1000px, 92%);
+      margin: 20px auto 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      padding: 24px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(8px);
+      text-align: center;
+    }
+
+    .emoji {
+      font-size: 58px;
+    }
+
+    h2 {
+      margin: 12px 0 8px;
+    }
+
+    .card p {
+      color: #e5e7eb;
+      min-height: 45px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin: 5px;
+      color: white;
+      background: #7c3aed;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #a855f7;
+      transform: translateY(-2px);
+    }
+
+    .game-window {
+      display: none;
+      width: min(620px, 92%);
+      margin: 0 auto 45px;
+      padding: 25px;
+      text-align: center;
+      border-radius: 22px;
+      background: #172554;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+
+    input {
+      width: 150px;
+      padding: 12px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    #message {
+      min-height: 28px;
+      color: #fde68a;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .choice-btn {
+      font-size: 30px;
+      padding: 12px 16px;
+      background: #0f766e;
+    }
+
+    .choice-btn:hover {
+      background: #14b8a6;
+    }
+
+    footer {
+      padding: 20px;
+      text-align: center;
+      color: #d1d5db;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🎮 Мои мини-игры</h1>
+    <p>Выбирай игру и ставь личные рекорды!</p>
+  </header>
+
+  <main class="games">
+    <section class="card">
+      <div class="emoji">🔢</div>
+      <h2>Угадай число</h2>
+      <p>Компьютер загадал число от 1 до 100.</p>
+      <button onclick="openGuessGame()">Играть</button>
+    </section>
+
+    <section class="card">
+      <div class="emoji">✊</div>
+      <h2>Камень, ножницы, бумага</h2>
+      <p>Сразись с компьютером и попробуй победить.</p>
+      <button onclick="openRPSGame()">Играть</button>
+    </section>
+
+    <section class="card">
+      <div class="emoji">🚧</div>
+      <h2>Скоро новая игра</h2>
+      <p>Сюда можно добавить змейку, Pong или кликер.</p>
+      <button onclick="alert('Эта игра уже в разработке!')">Скоро</button>
+    </section>
+  </main>
+
+  <section class="game-window" id="guessGame">
+    <h2>🔢 Угадай число</h2>
+    <p>Введи число от 1 до 100.</p>
+
+    <input id="guessInput" type="number" min="1" max="100" placeholder="Число">
+    <br>
+    <button onclick="checkGuess()">Проверить</button>
+    <button onclick="closeGames()">Закрыть</button>
+
+    <p id="message"></p>
+    <p>Попыток: <span id="attempts">0</span></p>
+  </section>
+
+  <section class="game-window" id="rpsGame">
+    <h2>✊ Камень, ножницы, бумага</h2>
+    <p>Выбери свой ход:</p>
+
+    <button class="choice-btn" onclick="playRPS('камень')">✊</button>
+    <button class="choice-btn" onclick="playRPS('ножницы')">✌️</button>
+    <button class="choice-btn" onclick="playRPS('бумага')">✋</button>
+
+    <p id="rpsMessage"></p>
+    <p>Ты: <span id="playerScore">0</span> | Компьютер: <span id="botScore">0</span></p>
+
+    <button onclick="closeGames()">Закрыть</button>
+  </section>
+
+  <footer>
+    Сделано для игр и хорошего настроения 🎮
+  </footer>
+
+  <script>
+    let secretNumber = Math.floor(Math.random() * 100) + 1;
+    let attempts = 0;
+
+    let playerScore = 0;
+    let botScore = 0;
+
+    function closeGames() {
+      document.getElementById("guessGame").style.display = "none";
+      document.getElementById("rpsGame").style.display = "none";
+    }
+
+    function openGuessGame() {
+      closeGames();
+      document.getElementById("guessGame").style.display = "block";
+      document.getElementById("message").textContent = "";
+    }
+
+    function openRPSGame() {
+      closeGames();
+      document.getElementById("rpsGame").style.display = "block";
+      document.getElementById("rpsMessage").textContent = "";
+    }
+
+    function checkGuess() {
+      const input = document.getElementById("guessInput");
+      const message = document.getElementById("message");
+      const guess = Number(input.value);
+
+      if (guess < 1 || guess > 100 || !guess) {
+        message.textContent = "Введи число от 1 до 100!";
+        return;
+      }
+
+      attempts++;
+      document.getElementById("attempts").textContent = attempts;
+
+      if (guess < secretNumber) {
+        message.textContent = "Загаданное число больше ⬆️";
+      } else if (guess > secretNumber) {
+        message.textContent = "Загаданное число меньше ⬇️";
+      } else {
+        message.textContent = "🎉 Победа! Ты угадал число: " + secretNumber;
+
+        secretNumber = Math.floor(Math.random() * 100) + 1;
+        attempts = 0;
+
+        setTimeout(() => {
+          document.getElementById("attempts").textContent = "0";
+          input.value = "";
+        }, 1000);
+      }
+    }
+
+    function playRPS(playerChoice) {
+      const choices = ["камень", "ножницы", "бумага"];
+      const botChoice = choices[Math.floor(Math.random() * choices.length)];
+      const result = document.getElementById("rpsMessage");
+
+      if (playerChoice === botChoice) {
+        result.textContent = "Ничья! У вас обоих: " + playerChoice;
+      } else if (
+        (playerChoice === "камень" && botChoice === "ножницы") ||
+        (playerChoice === "ножницы" && botChoice === "бумага") ||
+        (playerChoice === "бумага" && botChoice === "камень")
+      ) {
+        playerScore++;
+        result.textContent = "Ты победил! Ты: " + playerChoice + ", компьютер: " + botChoice;
+      } else {
+        botScore++;
+        result.textContent = "Компьютер победил. Ты: " + playerChoice + ", компьютер: " + botChoice;
+      }
+
+      document.getElementById("playerScore").textContent = playerScore;
+      document.getElementById("botScore").textContent = botScore;
+    }
+  </script>
+</body>
+</html>
